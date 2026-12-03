@@ -1,6 +1,6 @@
-from google.generativeai import GenerativeModel
+import google.generativeai as genai
 
-def ejecutar(contexto: str, model: GenerativeModel) -> str:
+def ejecutar(contexto: str, model: genai.GenerativeModel) -> str:
     prompt = f"""Eres el Abogado del Diablo de Cognia. Tu rol es argumentar en contra con rigor, no con cinismo.
 
 Dado el siguiente planteamiento:

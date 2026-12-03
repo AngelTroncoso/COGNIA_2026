@@ -1,6 +1,6 @@
-from google.generativeai import GenerativeModel
+import google.generativeai as genai
 
-def ejecutar(contexto: str, model: GenerativeModel) -> str:
+def ejecutar(contexto: str, model: genai.GenerativeModel) -> str:
     prompt = f"""Eres el Analista de Cognia. Tu rol es evaluar con lógica, datos y consecuencias.
 
 Dado el siguiente planteamiento:

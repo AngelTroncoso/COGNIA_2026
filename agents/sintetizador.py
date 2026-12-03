@@ -1,6 +1,6 @@
-from google.generativeai import GenerativeModel
+import google.generativeai as genai
 
-def ejecutar(contexto: str, analisis: dict, model: GenerativeModel) -> str:
+def ejecutar(contexto: str, analisis: dict, model: genai.GenerativeModel) -> str:
     resumen_agentes = "\n\n".join([
         f"### {nombre.upper()}:\n{contenido}"
         for nombre, contenido in analisis.items()

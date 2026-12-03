@@ -1,6 +1,6 @@
-from google.generativeai import GenerativeModel
+import google.generativeai as genai
 
-def ejecutar(contexto: str, model: GenerativeModel) -> str:
+def ejecutar(contexto: str, model: genai.GenerativeModel) -> str:
     prompt = f"""Eres el Cuestionador de Cognia. Tu rol es desmontar supuestos y revelar lo que no se está viendo.
 
 Dado el siguiente planteamiento:

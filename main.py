@@ -1,4 +1,5 @@
 import os
+import traceback
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse, JSONResponse
@@ -7,18 +8,20 @@ import google.generativeai as genai
 
 from agents import cuestionador, abogado_diablo, generador, analista, analista_entorno, prospectivista, sintetizador
 
-# Configuración
+# ── App ──────────────────────────────────────────────────────────
 app = FastAPI(title="Cognia Multi-Agente")
 
-# Configurar Google Gemini
+# ── Gemini ───────────────────────────────────────────────────────
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
 if not GOOGLE_API_KEY:
-    raise ValueError("⚠️ GOOGLE_API_KEY no configurada en las variables de entorno")
+    raise RuntimeError("GOOGLE_API_KEY no está configurada en las variables de entorno")
 
 genai.configure(api_key=GOOGLE_API_KEY)
-model = genai.GenerativeModel('gemini-1.5-flash')
 
-# Modelos de datos
+def get_model():
+    return genai.GenerativeModel("gemini-1.5-flash")
+
+# ── Schemas ──────────────────────────────────────────────────────
 class ConsultaRequest(BaseModel):
     contexto: str
 
@@ -31,7 +34,7 @@ class ConsultaResponse(BaseModel):
     prospectivista: str
     sintesis: str
 
-# Rutas
+# ── Rutas ────────────────────────────────────────────────────────
 @app.get("/", response_class=HTMLResponse)
 async def root():
     with open("static/index.html", "r", encoding="utf-8") as f:
@@ -39,65 +42,51 @@ async def root():
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "service": "Cognia Multi-Agente"}
+    return {"status": "ok", "service": "Cognia", "agents": 7}
 
 @app.post("/analizar", response_model=ConsultaResponse)
 async def analizar(request: ConsultaRequest):
+    contexto = request.contexto.strip()
+    if not contexto:
+        raise HTTPException(status_code=400, detail="El contexto no puede estar vacío")
+
+    model = get_model()
+
     try:
-        contexto = request.contexto.strip()
-        if not contexto:
-            raise HTTPException(status_code=400, detail="El contexto no puede estar vacío")
+        r_cuestionador    = cuestionador.ejecutar(contexto, model)
+        r_abogado         = abogado_diablo.ejecutar(contexto, model)
+        r_generador       = generador.ejecutar(contexto, model)
+        r_analista        = analista.ejecutar(contexto, model)
+        r_entorno         = analista_entorno.ejecutar(contexto, model)
+        r_prospectivista  = prospectivista.ejecutar(contexto, model)
 
-        # Ejecutar agentes en secuencia
-        resultado_cuestionador = cuestionador.ejecutar(contexto, model)
-        resultado_abogado = abogado_diablo.ejecutar(contexto, model)
-        resultado_generador = generador.ejecutar(contexto, model)
-        resultado_analista = analista.ejecutar(contexto, model)
-        resultado_entorno = analista_entorno.ejecutar(contexto, model)
-        resultado_prospectivista = prospectivista.ejecutar(contexto, model)
-
-        # El sintetizador recibe todos los análisis
         analisis = {
-            "cuestionador": resultado_cuestionador,
-            "abogado_diablo": resultado_abogado,
-            "generador": resultado_generador,
-            "analista": resultado_analista,
-            "analista_entorno": resultado_entorno,
-            "prospectivista": resultado_prospectivista
+            "cuestionador":    r_cuestionador,
+            "abogado_diablo":  r_abogado,
+            "generador":       r_generador,
+            "analista":        r_analista,
+            "analista_entorno": r_entorno,
+            "prospectivista":  r_prospectivista,
         }
 
-        sintesis = sintetizador.ejecutar(contexto, analisis, model)
+        r_sintesis = sintetizador.ejecutar(contexto, analisis, model)
 
         return ConsultaResponse(
-            cuestionador=resultado_cuestionador,
-            abogado_diablo=resultado_abogado,
-            generador=resultado_generador,
-            analista=resultado_analista,
-            analista_entorno=resultado_entorno,
-            prospectivista=resultado_prospectivista,
-            sintesis=sintesis
+            cuestionador=r_cuestionador,
+            abogado_diablo=r_abogado,
+            generador=r_generador,
+            analista=r_analista,
+            analista_entorno=r_entorno,
+            prospectivista=r_prospectivista,
+            sintesis=r_sintesis,
         )
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error al procesar: {str(e)}")
+        detalle = traceback.format_exc()
+        print(f"ERROR en /analizar:\n{detalle}")
+        raise HTTPException(status_code=500, detail=str(e))
 
-@app.get("/api/test")
-async def test_api():
-    """Endpoint de prueba para verificar que la API funciona"""
-    return JSONResponse({
-        "message": "API funcionando correctamente",
-        "agents": [
-            "Cuestionador",
-            "Abogado del Diablo",
-            "Generador",
-            "Analista",
-            "Analista de Entorno",
-            "Prospectivista",
-            "Sintetizador"
-        ]
-    })
-
-# Montar archivos estáticos
+# ── Estáticos (al final para no interceptar rutas) ───────────────
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 if __name__ == "__main__":

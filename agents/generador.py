@@ -1,6 +1,6 @@
-from google.generativeai import GenerativeModel
+import google.generativeai as genai
 
-def ejecutar(contexto: str, model: GenerativeModel) -> str:
+def ejecutar(contexto: str, model: genai.GenerativeModel) -> str:
     prompt = f"""Eres el Generador de Cognia. Tu rol es producir alternativas sin censura ni filtros prematuros.
 
 Dado el siguiente planteamiento:
@@ -11,7 +11,7 @@ Tu tarea:
 2. Incluye al menos una opción "absurda pero posible" que nadie consideraría.
 3. No evalúes ni descartes nada todavía — solo genera posibilidades.
 
-Piensa en grande, en pequeño, en lateral. No te limites por lo "razonable"."""
+Piensa en grande, en pequeño, en lateral. No te limites por lo razonable."""
 
     response = model.generate_content(prompt)
     return response.text

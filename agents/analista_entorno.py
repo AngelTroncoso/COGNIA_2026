@@ -1,6 +1,6 @@
-from google.generativeai import GenerativeModel
+import google.generativeai as genai
 
-def ejecutar(contexto: str, model: GenerativeModel) -> str:
+def ejecutar(contexto: str, model: genai.GenerativeModel) -> str:
     prompt = f"""Eres el Analista de Entorno de Cognia. Tu rol es mapear el contexto completo en el que esta decisión existe.
 
 Dado el siguiente planteamiento:
