@@ -19,7 +19,7 @@ if not GOOGLE_API_KEY:
 genai.configure(api_key=GOOGLE_API_KEY)
 
 def get_model():
-    return genai.GenerativeModel("gemini-1.5-flash")
+    return genai.GenerativeModel("gemini-2.0-flash")
 
 # ── Schemas ──────────────────────────────────────────────────────
 class ConsultaRequest(BaseModel):
@@ -43,6 +43,29 @@ async def root():
 @app.get("/health")
 async def health():
     return {"status": "ok", "service": "Cognia", "agents": 7}
+
+@app.get("/debug")
+async def debug():
+    """Diagnóstico: verifica API key y conexión con Gemini"""
+    key = os.getenv("GOOGLE_API_KEY", "")
+    if not key:
+        return {"error": "GOOGLE_API_KEY no encontrada", "key_present": False}
+    try:
+        m = get_model()
+        resp = m.generate_content("Di solo: OK")
+        return {
+            "key_present": True,
+            "key_prefix": key[:8] + "...",
+            "gemini_response": resp.text,
+            "status": "todo OK"
+        }
+    except Exception as e:
+        return {
+            "key_present": True,
+            "key_prefix": key[:8] + "...",
+            "gemini_error": str(e),
+            "status": "error al llamar Gemini"
+        }
 
 @app.post("/analizar", response_model=ConsultaResponse)
 async def analizar(request: ConsultaRequest):
