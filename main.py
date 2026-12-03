@@ -1,53 +1,103 @@
 import os
 import time
+import json
 import traceback
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel
 import google.generativeai as genai
 from google.api_core.exceptions import ResourceExhausted
 
 from agents import cuestionador, abogado_diablo, generador, analista, analista_entorno, prospectivista, sintetizador
 
-# ── App ──────────────────────────────────────────────────────────
 app = FastAPI(title="Cognia Multi-Agente")
 
-# ── Gemini ───────────────────────────────────────────────────────
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
 if not GOOGLE_API_KEY:
-    raise RuntimeError("GOOGLE_API_KEY no está configurada en las variables de entorno")
+    raise RuntimeError("GOOGLE_API_KEY no configurada")
 
 genai.configure(api_key=GOOGLE_API_KEY)
 
 def get_model():
     return genai.GenerativeModel("gemini-3.8-flash")
 
-def llamar_agente(fn, *args, max_retries=3):
-    """Llama a un agente con reintento automático si hay rate limit."""
+def llamar_agente(fn, *args, max_retries=4):
     for intento in range(max_retries):
         try:
             return fn(*args)
-        except ResourceExhausted:
-            wait = 15 * (intento + 1)  # 15s, 30s, 45s
-            print(f"Rate limit alcanzado. Esperando {wait}s antes de reintentar...")
+        except ResourceExhausted as e:
+            wait = 15 * (intento + 1)
+            print(f"Rate limit. Esperando {wait}s...")
             time.sleep(wait)
-    raise HTTPException(status_code=429, detail="Límite de la API de Google alcanzado. Espera un minuto e intenta de nuevo.")
+    raise Exception("Límite de la API alcanzado. Intenta en 1 minuto.")
 
-# ── Schemas ──────────────────────────────────────────────────────
 class ConsultaRequest(BaseModel):
     contexto: str
 
-class ConsultaResponse(BaseModel):
-    cuestionador: str
-    abogado_diablo: str
-    generador: str
-    analista: str
-    analista_entorno: str
-    prospectivista: str
-    sintesis: str
+def sse_event(event: str, data: dict) -> str:
+    """Formatea un evento SSE."""
+    return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
 
-# ── Rutas ────────────────────────────────────────────────────────
+def stream_analisis(contexto: str):
+    """Generador que ejecuta agentes y emite SSE por cada uno."""
+    model    = get_model()
+    PAUSA    = 13
+    analisis = {}
+
+    agentes = [
+        ("cuestionador",    cuestionador.ejecutar,    "Cuestionador",        "❓", "cyan"),
+        ("abogado_diablo",  abogado_diablo.ejecutar,  "Abogado del Diablo",  "⚖️", "red"),
+        ("generador",       generador.ejecutar,       "Generador",           "💡", "violet"),
+        ("analista",        analista.ejecutar,        "Analista",            "📊", "blue"),
+        ("analista_entorno",analista_entorno.ejecutar,"Analista de Entorno", "🌍", "green"),
+        ("prospectivista",  prospectivista.ejecutar,  "Prospectivista",      "🔮", "orange"),
+    ]
+    total = len(agentes) + 1  # +1 sintetizador
+
+    try:
+        for idx, (key, fn, label, icon, color) in enumerate(agentes):
+            # Notificar que este agente está procesando
+            yield sse_event("agente_inicio", {
+                "key": key, "label": label, "icon": icon, "color": color,
+                "step": idx + 1, "total": total
+            })
+
+            resultado = llamar_agente(fn, contexto, model)
+            analisis[key] = resultado
+
+            # Enviar resultado del agente
+            yield sse_event("agente_fin", {
+                "key": key, "label": label, "icon": icon, "color": color,
+                "resultado": resultado, "step": idx + 1, "total": total
+            })
+
+            if idx < len(agentes) - 1:
+                # Pausa entre agentes, emitiendo ticks para el timer
+                for _ in range(PAUSA):
+                    time.sleep(1)
+                    yield sse_event("tick", {"step": idx + 1, "total": total})
+
+        # Sintetizador
+        yield sse_event("agente_inicio", {
+            "key": "sintesis", "label": "Sintetizador", "icon": "✅", "color": "gold",
+            "step": total, "total": total
+        })
+
+        r_sintesis = llamar_agente(sintetizador.ejecutar, contexto, analisis, model)
+
+        yield sse_event("agente_fin", {
+            "key": "sintesis", "label": "Síntesis Estratégica", "icon": "✅", "color": "gold",
+            "resultado": r_sintesis, "step": total, "total": total
+        })
+
+        yield sse_event("completado", {"message": "Análisis completado"})
+
+    except Exception as e:
+        detalle = traceback.format_exc()
+        print(f"ERROR en stream:\n{detalle}")
+        yield sse_event("error", {"message": str(e)})
+
 @app.get("/", response_class=HTMLResponse)
 async def root():
     with open("static/index.html", "r", encoding="utf-8") as f:
@@ -57,80 +107,22 @@ async def root():
 async def health():
     return {"status": "ok", "service": "Cognia", "agents": 7}
 
-@app.get("/debug")
-async def debug():
-    """Diagnóstico: verifica API key y conexión con Gemini"""
-    key = os.getenv("GOOGLE_API_KEY", "")
-    if not key:
-        return {"error": "GOOGLE_API_KEY no encontrada", "key_present": False}
-    try:
-        m = get_model()
-        resp = m.generate_content("Di solo: OK")
-        return {
-            "key_present": True,
-            "key_prefix": key[:8] + "...",
-            "gemini_response": resp.text,
-            "status": "todo OK"
-        }
-    except Exception as e:
-        return {
-            "key_present": True,
-            "key_prefix": key[:8] + "...",
-            "gemini_error": str(e),
-            "status": "error al llamar Gemini"
-        }
-
-@app.post("/analizar", response_model=ConsultaResponse)
-async def analizar(request: ConsultaRequest):
+@app.post("/analizar-stream")
+async def analizar_stream(request: ConsultaRequest):
     contexto = request.contexto.strip()
     if not contexto:
         raise HTTPException(status_code=400, detail="El contexto no puede estar vacío")
 
-    model = get_model()
-
-    try:
-        PAUSA = 13  # segundos entre agentes para respetar límite de 5 req/min
-
-        r_cuestionador   = llamar_agente(cuestionador.ejecutar, contexto, model)
-        time.sleep(PAUSA)
-        r_abogado        = llamar_agente(abogado_diablo.ejecutar, contexto, model)
-        time.sleep(PAUSA)
-        r_generador      = llamar_agente(generador.ejecutar, contexto, model)
-        time.sleep(PAUSA)
-        r_analista       = llamar_agente(analista.ejecutar, contexto, model)
-        time.sleep(PAUSA)
-        r_entorno        = llamar_agente(analista_entorno.ejecutar, contexto, model)
-        time.sleep(PAUSA)
-        r_prospectivista = llamar_agente(prospectivista.ejecutar, contexto, model)
-        time.sleep(PAUSA)
-
-        analisis = {
-            "cuestionador":     r_cuestionador,
-            "abogado_diablo":   r_abogado,
-            "generador":        r_generador,
-            "analista":         r_analista,
-            "analista_entorno": r_entorno,
-            "prospectivista":   r_prospectivista,
+    return StreamingResponse(
+        stream_analisis(contexto),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+            "Connection": "keep-alive",
         }
+    )
 
-        r_sintesis = llamar_agente(sintetizador.ejecutar, contexto, analisis, model)
-
-        return ConsultaResponse(
-            cuestionador=r_cuestionador,
-            abogado_diablo=r_abogado,
-            generador=r_generador,
-            analista=r_analista,
-            analista_entorno=r_entorno,
-            prospectivista=r_prospectivista,
-            sintesis=r_sintesis,
-        )
-
-    except Exception as e:
-        detalle = traceback.format_exc()
-        print(f"ERROR en /analizar:\n{detalle}")
-        raise HTTPException(status_code=500, detail=str(e))
-
-# ── Estáticos (al final para no interceptar rutas) ───────────────
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 if __name__ == "__main__":

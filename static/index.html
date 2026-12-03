@@ -7,658 +7,198 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --cyan: #00f5ff;
-            --purple: #7c3aed;
-            --purple-light: #a855f7;
-            --pink: #ec4899;
-            --dark: #020617;
-            --dark-2: #0f172a;
-            --dark-3: #1e293b;
-            --dark-4: #334155;
-            --text: #e2e8f0;
-            --text-muted: #94a3b8;
-            --glass: rgba(255,255,255,0.03);
-            --glass-border: rgba(255,255,255,0.08);
+            --cyan:#00f5ff; --purple:#7c3aed; --purple-light:#a855f7; --pink:#ec4899;
+            --dark:#020617; --text:#e2e8f0; --muted:#94a3b8;
+            --glass:rgba(255,255,255,0.03); --gb:rgba(255,255,255,0.08);
         }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: var(--dark);
-            color: var(--text);
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-
-        /* ─── CANVAS ─── */
-        #bg-canvas {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        .grid-overlay {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            z-index: 0;
-            pointer-events: none;
-            background-image:
-                linear-gradient(rgba(0,245,255,0.04) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0,245,255,0.04) 1px, transparent 1px);
-            background-size: 50px 50px;
-        }
-
-        /* ─── LAYOUT ─── */
-        .wrapper {
-            position: relative;
-            z-index: 1;
-            max-width: 1280px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-
-        /* ─── NAV ─── */
-        nav {
-            position: fixed;
-            top: 0; left: 0; right: 0;
-            z-index: 100;
-            padding: 14px 0;
-            background: rgba(2,6,23,0.85);
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--glass-border);
-        }
-
-        .nav-inner {
-            max-width: 1280px;
-            margin: 0 auto;
-            padding: 0 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .nav-logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 1.3em;
-            font-weight: 700;
-            color: white;
-            text-decoration: none;
-        }
-
-        .nav-logo .brain-icon {
-            width: 38px; height: 38px;
-            background: linear-gradient(135deg, var(--cyan), var(--purple-light));
-            border-radius: 10px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.1em;
-            box-shadow: 0 0 24px rgba(0,245,255,0.4);
-            flex-shrink: 0;
-        }
-
-        .nav-badge {
-            font-size: 0.55em;
-            background: linear-gradient(135deg, var(--cyan), var(--purple-light));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            font-weight: 700;
-            letter-spacing: 0.15em;
-            display: block;
-        }
-
-        .nav-status {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.8em;
-            color: var(--text-muted);
-        }
-
-        .nav-status span { display: none; }
-
-        @media (min-width: 480px) {
-            .nav-status span { display: inline; }
-        }
-
-        .status-dot {
-            width: 10px; height: 10px;
-            background: #22c55e;
-            border-radius: 50%;
-            box-shadow: 0 0 12px #22c55e, 0 0 24px rgba(34,197,94,0.4);
-            animation: pulse-dot 2s infinite;
-            flex-shrink: 0;
-        }
-
-        @keyframes pulse-dot {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.6; transform: scale(1.3); }
-        }
-
-        /* ─── HERO ─── */
-        .hero {
-            padding: 140px 0 60px;
-            text-align: center;
-        }
-
-        .hero-eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.72em;
-            font-weight: 600;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-            color: var(--cyan);
-            background: rgba(0,245,255,0.07);
-            border: 1px solid rgba(0,245,255,0.25);
-            padding: 7px 18px;
-            border-radius: 100px;
-            margin-bottom: 28px;
-            box-shadow: 0 0 20px rgba(0,245,255,0.1);
-        }
-
-        .hero h1 {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: clamp(2.4em, 8vw, 5.5em);
-            font-weight: 800;
-            line-height: 1.05;
-            margin-bottom: 20px;
-            letter-spacing: -0.02em;
-        }
-
-        .word-cognia {
-            background: linear-gradient(135deg, #00f5ff 0%, #a855f7 50%, #ec4899 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            filter: drop-shadow(0 0 40px rgba(0,245,255,0.35));
-        }
-
-        .hero-subtitle {
-            font-size: clamp(0.95em, 2.5vw, 1.15em);
-            color: var(--text-muted);
-            max-width: 580px;
-            margin: 0 auto 48px;
-            line-height: 1.7;
-        }
-
-        /* ─── AGENT BADGES ─── */
-        .agents-strip {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 8px;
-            margin-bottom: 56px;
-            padding: 0 10px;
-        }
-
-        .agent-badge {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 14px;
-            border-radius: 100px;
-            font-size: 0.75em;
-            font-weight: 500;
-            border: 1px solid;
-            transition: all 0.3s;
-            white-space: nowrap;
-        }
-
-        .agent-badge:hover { transform: translateY(-2px); }
-
-        .ab-cyan   { color:#00f5ff; border-color:rgba(0,245,255,0.3); background:rgba(0,245,255,0.05); }
-        .ab-red    { color:#f87171; border-color:rgba(248,113,113,0.3); background:rgba(248,113,113,0.05); }
-        .ab-violet { color:#c084fc; border-color:rgba(192,132,252,0.3); background:rgba(192,132,252,0.05); }
-        .ab-blue   { color:#60a5fa; border-color:rgba(96,165,250,0.3); background:rgba(96,165,250,0.05); }
-        .ab-green  { color:#34d399; border-color:rgba(52,211,153,0.3); background:rgba(52,211,153,0.05); }
-        .ab-orange { color:#fb923c; border-color:rgba(251,146,60,0.3); background:rgba(251,146,60,0.05); }
-        .ab-gold   { color:#fbbf24; border-color:rgba(251,191,36,0.3); background:rgba(251,191,36,0.05); }
-
-        /* ─── INPUT ─── */
-        .input-section {
-            background: var(--glass);
-            border: 1px solid var(--glass-border);
-            border-radius: 20px;
-            padding: clamp(20px, 4vw, 36px);
-            backdrop-filter: blur(20px);
-            position: relative;
-            overflow: hidden;
-            margin-bottom: 60px;
-        }
-
-        .input-section::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, var(--cyan), var(--purple-light), transparent);
-            opacity: 0.7;
-        }
-
-        .input-label {
-            font-size: 0.78em;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--cyan);
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        textarea {
-            width: 100%;
-            min-height: 130px;
-            background: rgba(255,255,255,0.03);
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 12px;
-            padding: 16px;
-            font-size: clamp(0.9em, 2vw, 1em);
-            font-family: 'Inter', sans-serif;
-            color: var(--text);
-            resize: vertical;
-            transition: border-color 0.3s, box-shadow 0.3s;
-            line-height: 1.6;
-        }
-
-        textarea::placeholder { color: var(--text-muted); }
-
-        textarea:focus {
-            outline: none;
-            border-color: rgba(0,245,255,0.4);
-            box-shadow: 0 0 0 3px rgba(0,245,255,0.07);
-        }
-
-        .input-footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-top: 16px;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        .input-hint {
-            font-size: 0.75em;
-            color: var(--text-muted);
-        }
-
-        .btn-analyze {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            padding: 14px 28px;
-            font-size: clamp(0.9em, 2vw, 1em);
-            font-weight: 600;
-            font-family: 'Inter', sans-serif;
-            border: none;
-            border-radius: 12px;
-            cursor: pointer;
-            background: linear-gradient(135deg, #00c8d4, #7c3aed);
-            color: white;
-            position: relative;
-            overflow: hidden;
-            transition: transform 0.2s, box-shadow 0.2s;
-            box-shadow: 0 4px 24px rgba(0,245,255,0.25);
-            width: 100%;
-        }
-
-        @media (min-width: 480px) {
-            .btn-analyze { width: auto; }
-        }
-
-        .btn-analyze:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 32px rgba(0,245,255,0.4);
-        }
-
-        .btn-analyze:active { transform: translateY(0); }
-        .btn-analyze:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-
-        /* ─── LOADING ─── */
-        .loading-overlay {
-            display: none;
-            text-align: center;
-            padding: 50px 20px;
-        }
-
-        .loading-overlay.active { display: block; }
-
-        .neural-loader {
-            position: relative;
-            width: 100px;
-            height: 100px;
-            margin: 0 auto 28px;
-        }
-
-        .neural-loader .ring {
-            position: absolute;
-            border-radius: 50%;
-            border: 3px solid transparent;
-            animation: spin 1.5s linear infinite;
-        }
-
-        .ring-1 { inset: 0;   border-top-color: var(--cyan);         animation-duration: 1s;   box-shadow: 0 0 20px rgba(0,245,255,0.5); }
-        .ring-2 { inset: 14px; border-right-color: var(--purple-light); animation-duration: 1.5s; animation-direction: reverse; box-shadow: 0 0 16px rgba(168,85,247,0.4); }
-        .ring-3 { inset: 28px; border-bottom-color: var(--pink);      animation-duration: 2s;   box-shadow: 0 0 12px rgba(236,72,153,0.4); }
-
-        .neural-loader .core {
-            position: absolute;
-            inset: 40px;
-            background: radial-gradient(circle, var(--cyan), var(--purple));
-            border-radius: 50%;
-            animation: pulse-core 1.5s ease-in-out infinite;
-            box-shadow: 0 0 24px rgba(0,245,255,0.6);
-        }
-
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes pulse-core {
-            0%,100% { transform: scale(1); opacity: 1; }
-            50%      { transform: scale(1.4); opacity: 0.7; }
-        }
-
-        .loading-text {
-            font-size: 1.1em;
-            font-weight: 600;
-            margin-bottom: 6px;
-        }
-
-        .loading-sub {
-            font-size: 0.85em;
-            color: var(--text-muted);
-            margin-bottom: 24px;
-        }
-
-        .loading-timer {
-            font-size: 1.4em;
-            font-weight: 700;
-            font-family: 'Space Grotesk', sans-serif;
-            background: linear-gradient(135deg, var(--cyan), var(--purple-light));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 20px;
-        }
-
-        .agents-progress {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .ap-item {
-            font-size: 0.72em;
-            padding: 4px 12px;
-            border-radius: 100px;
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1);
-            color: var(--text-muted);
-            animation: ap-pulse 2s ease-in-out infinite;
-        }
-
-        .ap-item:nth-child(1){animation-delay:0s}
-        .ap-item:nth-child(2){animation-delay:0.3s}
-        .ap-item:nth-child(3){animation-delay:0.6s}
-        .ap-item:nth-child(4){animation-delay:0.9s}
-        .ap-item:nth-child(5){animation-delay:1.2s}
-        .ap-item:nth-child(6){animation-delay:1.5s}
-        .ap-item:nth-child(7){animation-delay:1.8s}
-
-        @keyframes ap-pulse {
-            0%,100% { opacity:0.4; }
-            50% { opacity:1; color:var(--cyan); border-color:rgba(0,245,255,0.4); box-shadow:0 0 10px rgba(0,245,255,0.2); }
-        }
-
-        /* ─── RESULTS ─── */
-        .results-header {
-            display: none;
-            text-align: center;
-            margin-bottom: 36px;
-        }
-
-        .results-header.active { display: block; }
-
-        .results-header h2 {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: clamp(1.4em, 4vw, 1.9em);
-            font-weight: 700;
-            margin-bottom: 6px;
-        }
-
-        .results-header p { color: var(--text-muted); font-size: 0.9em; }
-
-        /* ─── AGENT CARDS GRID ─── */
-        .results-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 16px;
-            margin-bottom: 20px;
-        }
-
-        @media (min-width: 768px) {
-            .results-grid { grid-template-columns: repeat(2, 1fr); }
-        }
-
-        @media (min-width: 1200px) {
-            .results-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
-        }
-
-        /* ─── AGENT CARD ─── */
-        .agent-card {
-            background: var(--glass);
-            border: 1px solid var(--glass-border);
-            border-radius: 16px;
-            padding: clamp(18px, 3vw, 28px);
-            backdrop-filter: blur(20px);
-            position: relative;
-            overflow: hidden;
-            animation: card-in 0.5s ease both;
-            transition: transform 0.3s, box-shadow 0.3s;
-        }
-
-        .agent-card:hover { transform: translateY(-3px); }
-
-        @keyframes card-in {
-            from { opacity:0; transform:translateY(20px); }
-            to   { opacity:1; transform:translateY(0); }
-        }
-
-        .agent-card:nth-child(1){animation-delay:0.05s}
-        .agent-card:nth-child(2){animation-delay:0.10s}
-        .agent-card:nth-child(3){animation-delay:0.15s}
-        .agent-card:nth-child(4){animation-delay:0.20s}
-        .agent-card:nth-child(5){animation-delay:0.25s}
-        .agent-card:nth-child(6){animation-delay:0.30s}
-
-        .agent-card::before {
-            content:'';
-            position:absolute;
-            top:0;left:0;right:0;
-            height:2px;
-        }
-
-        .card-cyan::before   { background:linear-gradient(90deg,transparent,#00f5ff,transparent); box-shadow:0 0 25px rgba(0,245,255,0.6); }
-        .card-red::before    { background:linear-gradient(90deg,transparent,#f87171,transparent); box-shadow:0 0 25px rgba(248,113,113,0.6); }
-        .card-violet::before { background:linear-gradient(90deg,transparent,#c084fc,transparent); box-shadow:0 0 25px rgba(192,132,252,0.6); }
-        .card-blue::before   { background:linear-gradient(90deg,transparent,#60a5fa,transparent); box-shadow:0 0 25px rgba(96,165,250,0.6); }
-        .card-green::before  { background:linear-gradient(90deg,transparent,#34d399,transparent); box-shadow:0 0 25px rgba(52,211,153,0.6); }
-        .card-orange::before { background:linear-gradient(90deg,transparent,#fb923c,transparent); box-shadow:0 0 25px rgba(251,146,60,0.6); }
-
-        .card-cyan:hover   { box-shadow:0 8px 40px rgba(0,245,255,0.12); }
-        .card-red:hover    { box-shadow:0 8px 40px rgba(248,113,113,0.12); }
-        .card-violet:hover { box-shadow:0 8px 40px rgba(192,132,252,0.12); }
-        .card-blue:hover   { box-shadow:0 8px 40px rgba(96,165,250,0.12); }
-        .card-green:hover  { box-shadow:0 8px 40px rgba(52,211,153,0.12); }
-        .card-orange:hover { box-shadow:0 8px 40px rgba(251,146,60,0.12); }
-
-        .agent-card-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-
-        .agent-icon {
-            width: 46px; height: 46px;
-            border-radius: 12px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.3em;
-            flex-shrink: 0;
-        }
-
-        .icon-cyan   { background:rgba(0,245,255,0.1);   border:1px solid rgba(0,245,255,0.25);   box-shadow:0 0 16px rgba(0,245,255,0.2); }
-        .icon-red    { background:rgba(248,113,113,0.1); border:1px solid rgba(248,113,113,0.25); box-shadow:0 0 16px rgba(248,113,113,0.2); }
-        .icon-violet { background:rgba(192,132,252,0.1); border:1px solid rgba(192,132,252,0.25); box-shadow:0 0 16px rgba(192,132,252,0.2); }
-        .icon-blue   { background:rgba(96,165,250,0.1);  border:1px solid rgba(96,165,250,0.25);  box-shadow:0 0 16px rgba(96,165,250,0.2); }
-        .icon-green  { background:rgba(52,211,153,0.1);  border:1px solid rgba(52,211,153,0.25);  box-shadow:0 0 16px rgba(52,211,153,0.2); }
-        .icon-orange { background:rgba(251,146,60,0.1);  border:1px solid rgba(251,146,60,0.25);  box-shadow:0 0 16px rgba(251,146,60,0.2); }
-
-        .agent-card-meta h3 { font-size: clamp(0.9em,2vw,1em); font-weight:700; margin-bottom:2px; }
-        .agent-card-meta p  { font-size:0.73em; color:var(--text-muted); }
-
-        .agent-content {
-            font-size: clamp(0.82em, 1.8vw, 0.9em);
-            line-height: 1.75;
-            color: #cbd5e1;
-            white-space: pre-wrap;
-            max-height: 300px;
-            overflow-y: auto;
-            padding-right: 4px;
-        }
-
-        .agent-content::-webkit-scrollbar { width:4px; }
-        .agent-content::-webkit-scrollbar-track { background:transparent; }
-        .agent-content::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.1); border-radius:2px; }
-
-        /* ─── SYNTHESIS ─── */
-        .synthesis-card {
-            background: linear-gradient(135deg, rgba(0,245,255,0.03), rgba(124,58,237,0.05));
-            border: 1px solid rgba(0,245,255,0.18);
-            border-radius: 20px;
-            padding: clamp(22px, 4vw, 40px);
-            position: relative;
-            overflow: hidden;
-            animation: card-in 0.5s ease 0.4s both;
-            margin-bottom: 72px;
-        }
-
-        .synthesis-card::before {
-            content:'';
-            position:absolute;
-            top:0;left:0;right:0;
-            height:2px;
+        *{margin:0;padding:0;box-sizing:border-box}
+        html{scroll-behavior:smooth}
+        body{font-family:'Inter',sans-serif;background:var(--dark);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+        #bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+        .grid-overlay{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;
+            background-image:linear-gradient(rgba(0,245,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,255,0.04) 1px,transparent 1px);
+            background-size:50px 50px}
+
+        .wrapper{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:0 20px}
+
+        /* NAV */
+        nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 0;
+            background:rgba(2,6,23,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--gb)}
+        .nav-inner{max-width:1280px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between}
+        .nav-logo{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-size:1.3em;font-weight:700;color:white;text-decoration:none}
+        .brain-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--cyan),var(--purple-light));border-radius:10px;
+            display:flex;align-items:center;justify-content:center;font-size:1.1em;box-shadow:0 0 24px rgba(0,245,255,0.4);flex-shrink:0}
+        .nav-badge{font-size:0.55em;background:linear-gradient(135deg,var(--cyan),var(--purple-light));-webkit-background-clip:text;
+            -webkit-text-fill-color:transparent;font-weight:700;letter-spacing:.15em;display:block}
+        .nav-status{display:flex;align-items:center;gap:8px;font-size:.8em;color:var(--muted)}
+        .nav-status span{display:none}
+        @media(min-width:480px){.nav-status span{display:inline}}
+        .status-dot{width:10px;height:10px;background:#22c55e;border-radius:50%;
+            box-shadow:0 0 12px #22c55e,0 0 24px rgba(34,197,94,.4);animation:pulse-dot 2s infinite;flex-shrink:0}
+        @keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.3)}}
+
+        /* HERO */
+        .hero{padding:140px 0 60px;text-align:center}
+        .hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.72em;font-weight:600;letter-spacing:.18em;
+            text-transform:uppercase;color:var(--cyan);background:rgba(0,245,255,.07);border:1px solid rgba(0,245,255,.25);
+            padding:7px 18px;border-radius:100px;margin-bottom:28px;box-shadow:0 0 20px rgba(0,245,255,.1)}
+        .hero h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(2.4em,8vw,5.5em);font-weight:800;line-height:1.05;
+            margin-bottom:20px;letter-spacing:-.02em}
+        .word-cognia{background:linear-gradient(135deg,#00f5ff 0%,#a855f7 50%,#ec4899 100%);-webkit-background-clip:text;
+            -webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 40px rgba(0,245,255,.35))}
+        .hero-subtitle{font-size:clamp(.95em,2.5vw,1.15em);color:var(--muted);max-width:580px;margin:0 auto 48px;line-height:1.7}
+
+        /* BADGES */
+        .agents-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:56px;padding:0 10px}
+        .agent-badge{display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:100px;font-size:.75em;
+            font-weight:500;border:1px solid;transition:all .3s;white-space:nowrap}
+        .agent-badge:hover{transform:translateY(-2px)}
+        .ab-cyan  {color:#00f5ff;border-color:rgba(0,245,255,.3);background:rgba(0,245,255,.05)}
+        .ab-red   {color:#f87171;border-color:rgba(248,113,113,.3);background:rgba(248,113,113,.05)}
+        .ab-violet{color:#c084fc;border-color:rgba(192,132,252,.3);background:rgba(192,132,252,.05)}
+        .ab-blue  {color:#60a5fa;border-color:rgba(96,165,250,.3);background:rgba(96,165,250,.05)}
+        .ab-green {color:#34d399;border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.05)}
+        .ab-orange{color:#fb923c;border-color:rgba(251,146,60,.3);background:rgba(251,146,60,.05)}
+        .ab-gold  {color:#fbbf24;border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.05)}
+
+        /* INPUT */
+        .input-section{background:var(--glass);border:1px solid var(--gb);border-radius:20px;
+            padding:clamp(20px,4vw,36px);backdrop-filter:blur(20px);position:relative;overflow:hidden;margin-bottom:40px}
+        .input-section::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+            background:linear-gradient(90deg,transparent,var(--cyan),var(--purple-light),transparent);opacity:.7}
+        .input-label{font-size:.78em;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);
+            margin-bottom:12px;display:flex;align-items:center;gap:8px}
+        textarea{width:100%;min-height:130px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);
+            border-radius:12px;padding:16px;font-size:clamp(.9em,2vw,1em);font-family:'Inter',sans-serif;color:var(--text);
+            resize:vertical;transition:border-color .3s,box-shadow .3s;line-height:1.6}
+        textarea::placeholder{color:var(--muted)}
+        textarea:focus{outline:none;border-color:rgba(0,245,255,.4);box-shadow:0 0 0 3px rgba(0,245,255,.07)}
+        .input-footer{display:flex;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:12px}
+        .input-hint{font-size:.75em;color:var(--muted)}
+        .btn-analyze{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 28px;
+            font-size:clamp(.9em,2vw,1em);font-weight:600;font-family:'Inter',sans-serif;border:none;border-radius:12px;
+            cursor:pointer;background:linear-gradient(135deg,#00c8d4,#7c3aed);color:white;position:relative;overflow:hidden;
+            transition:transform .2s,box-shadow .2s;box-shadow:0 4px 24px rgba(0,245,255,.25);width:100%}
+        @media(min-width:480px){.btn-analyze{width:auto}}
+        .btn-analyze:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,245,255,.4)}
+        .btn-analyze:active{transform:translateY(0)}
+        .btn-analyze:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+        /* ── PROGRESS PANEL ── */
+        .progress-panel{display:none;background:var(--glass);border:1px solid var(--gb);border-radius:20px;
+            padding:clamp(20px,4vw,32px);backdrop-filter:blur(20px);position:relative;overflow:hidden;margin-bottom:32px}
+        .progress-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+            background:linear-gradient(90deg,transparent,var(--cyan),var(--purple-light),transparent);opacity:.7}
+        .progress-panel.active{display:block}
+
+        .progress-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+        .progress-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(1em,2.5vw,1.2em);font-weight:700}
+        .progress-timer{font-family:'Space Grotesk',sans-serif;font-size:1.3em;font-weight:700;
+            background:linear-gradient(135deg,var(--cyan),var(--purple-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+        /* Barra de progreso */
+        .progress-bar-wrap{background:rgba(255,255,255,.05);border-radius:100px;height:10px;margin-bottom:8px;overflow:hidden;
+            border:1px solid rgba(255,255,255,.08)}
+        .progress-bar-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,#00f5ff,#a855f7,#ec4899);
+            transition:width .6s ease;width:0%;box-shadow:0 0 16px rgba(0,245,255,.5);position:relative}
+        .progress-bar-fill::after{content:'';position:absolute;top:0;right:0;bottom:0;width:40px;
+            background:linear-gradient(90deg,transparent,rgba(255,255,255,.4));animation:shimmer 1.5s infinite}
+        @keyframes shimmer{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
+        .progress-pct{text-align:right;font-size:.78em;color:var(--cyan);font-weight:600;margin-bottom:20px}
+
+        /* Steps de agentes */
+        .agent-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+        .agent-step{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;
+            background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);
+            font-size:.78em;transition:all .4s;color:var(--muted)}
+        .agent-step .step-icon{font-size:1.2em;flex-shrink:0}
+        .agent-step .step-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2);
+            flex-shrink:0;margin-left:auto;transition:all .4s}
+        .agent-step.processing{color:var(--text);border-color:rgba(0,245,255,.3);background:rgba(0,245,255,.05)}
+        .agent-step.processing .step-dot{background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:blink .8s infinite}
+        .agent-step.done{color:var(--text)}
+        .agent-step.done .step-dot{background:#22c55e;box-shadow:0 0 10px #22c55e;animation:none}
+        @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+        /* ── RESULTS ── */
+        .results-header{display:none;text-align:center;margin-bottom:36px}
+        .results-header.active{display:block}
+        .results-header h2{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.4em,4vw,1.9em);font-weight:700;margin-bottom:6px}
+        .results-header p{color:var(--muted);font-size:.9em}
+
+        .results-grid{display:grid;grid-template-columns:1fr;gap:16px;margin-bottom:20px}
+        @media(min-width:768px){.results-grid{grid-template-columns:repeat(2,1fr)}}
+
+        /* Agent cards */
+        .agent-card{background:var(--glass);border:1px solid var(--gb);border-radius:16px;
+            padding:clamp(18px,3vw,28px);backdrop-filter:blur(20px);position:relative;overflow:hidden;
+            animation:card-in .5s ease both;transition:transform .3s,box-shadow .3s}
+        .agent-card:hover{transform:translateY(-3px)}
+        @keyframes card-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+        .agent-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+        .card-cyan::before  {background:linear-gradient(90deg,transparent,#00f5ff,transparent);box-shadow:0 0 25px rgba(0,245,255,.6)}
+        .card-red::before   {background:linear-gradient(90deg,transparent,#f87171,transparent);box-shadow:0 0 25px rgba(248,113,113,.6)}
+        .card-violet::before{background:linear-gradient(90deg,transparent,#c084fc,transparent);box-shadow:0 0 25px rgba(192,132,252,.6)}
+        .card-blue::before  {background:linear-gradient(90deg,transparent,#60a5fa,transparent);box-shadow:0 0 25px rgba(96,165,250,.6)}
+        .card-green::before {background:linear-gradient(90deg,transparent,#34d399,transparent);box-shadow:0 0 25px rgba(52,211,153,.6)}
+        .card-orange::before{background:linear-gradient(90deg,transparent,#fb923c,transparent);box-shadow:0 0 25px rgba(251,146,60,.6)}
+        .card-cyan:hover  {box-shadow:0 8px 40px rgba(0,245,255,.12)}
+        .card-red:hover   {box-shadow:0 8px 40px rgba(248,113,113,.12)}
+        .card-violet:hover{box-shadow:0 8px 40px rgba(192,132,252,.12)}
+        .card-blue:hover  {box-shadow:0 8px 40px rgba(96,165,250,.12)}
+        .card-green:hover {box-shadow:0 8px 40px rgba(52,211,153,.12)}
+        .card-orange:hover{box-shadow:0 8px 40px rgba(251,146,60,.12)}
+
+        .agent-card-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+        .agent-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3em;flex-shrink:0}
+        .icon-cyan  {background:rgba(0,245,255,.1);border:1px solid rgba(0,245,255,.25);box-shadow:0 0 16px rgba(0,245,255,.2)}
+        .icon-red   {background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.25);box-shadow:0 0 16px rgba(248,113,113,.2)}
+        .icon-violet{background:rgba(192,132,252,.1);border:1px solid rgba(192,132,252,.25);box-shadow:0 0 16px rgba(192,132,252,.2)}
+        .icon-blue  {background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.25);box-shadow:0 0 16px rgba(96,165,250,.2)}
+        .icon-green {background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.25);box-shadow:0 0 16px rgba(52,211,153,.2)}
+        .icon-orange{background:rgba(251,146,60,.1);border:1px solid rgba(251,146,60,.25);box-shadow:0 0 16px rgba(251,146,60,.2)}
+        .icon-gold  {background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.25);box-shadow:0 0 16px rgba(251,191,36,.2)}
+
+        .agent-card-meta h3{font-size:clamp(.9em,2vw,1em);font-weight:700;margin-bottom:2px}
+        .agent-card-meta p{font-size:.73em;color:var(--muted)}
+        .agent-content{font-size:clamp(.82em,1.8vw,.9em);line-height:1.75;color:#cbd5e1;white-space:pre-wrap;
+            max-height:300px;overflow-y:auto;padding-right:4px}
+        .agent-content::-webkit-scrollbar{width:4px}
+        .agent-content::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+
+        /* Synthesis */
+        .synthesis-card{background:linear-gradient(135deg,rgba(0,245,255,.03),rgba(124,58,237,.05));
+            border:1px solid rgba(0,245,255,.18);border-radius:20px;padding:clamp(22px,4vw,40px);
+            position:relative;overflow:hidden;animation:card-in .5s ease both;margin-bottom:72px}
+        .synthesis-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
             background:linear-gradient(90deg,transparent,#00f5ff,#a855f7,#ec4899,transparent);
-            box-shadow:0 0 40px rgba(0,245,255,0.5);
-        }
+            box-shadow:0 0 40px rgba(0,245,255,.5)}
+        .synthesis-header{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+        .synthesis-icon{width:56px;height:56px;background:linear-gradient(135deg,rgba(0,245,255,.15),rgba(124,58,237,.15));
+            border:1px solid rgba(0,245,255,.35);border-radius:16px;display:flex;align-items:center;justify-content:center;
+            font-size:1.6em;box-shadow:0 0 32px rgba(0,245,255,.25);flex-shrink:0}
+        .synthesis-title h3{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.1em,3vw,1.35em);font-weight:700;
+            background:linear-gradient(135deg,#00f5ff,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .synthesis-title p{font-size:.8em;color:var(--muted);margin-top:2px}
+        .synthesis-content{font-size:clamp(.88em,2vw,.95em);line-height:1.8;color:#e2e8f0;white-space:pre-wrap}
 
-        .synthesis-card::after {
-            content:'';
-            position:absolute;
-            bottom:-80px;right:-80px;
-            width:250px;height:250px;
-            background:radial-gradient(circle,rgba(124,58,237,0.08),transparent);
-            border-radius:50%;
-            pointer-events:none;
-        }
+        /* Error */
+        .error-box{display:none;background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.3);
+            border-radius:12px;padding:18px 22px;color:#fca5a5;font-size:.9em;margin-bottom:24px;align-items:center;gap:12px}
+        .error-box.active{display:flex}
 
-        .synthesis-header {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            margin-bottom: 22px;
-        }
+        /* Footer */
+        footer{border-top:1px solid var(--gb);padding:28px 0;text-align:center;color:var(--muted);font-size:.78em}
+        footer span{background:linear-gradient(135deg,var(--cyan),var(--purple-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:600}
 
-        .synthesis-icon {
-            width: 56px; height: 56px;
-            background: linear-gradient(135deg, rgba(0,245,255,0.15), rgba(124,58,237,0.15));
-            border: 1px solid rgba(0,245,255,0.35);
-            border-radius: 16px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.6em;
-            box-shadow: 0 0 32px rgba(0,245,255,0.25);
-            flex-shrink: 0;
-        }
-
-        .synthesis-title h3 {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: clamp(1.1em, 3vw, 1.35em);
-            font-weight: 700;
-            background: linear-gradient(135deg,#00f5ff,#a855f7);
-            -webkit-background-clip:text;
-            -webkit-text-fill-color:transparent;
-        }
-
-        .synthesis-title p { font-size:0.8em; color:var(--text-muted); margin-top:2px; }
-
-        .synthesis-content {
-            font-size: clamp(0.88em, 2vw, 0.95em);
-            line-height: 1.8;
-            color: #e2e8f0;
-            white-space: pre-wrap;
-        }
-
-        /* ─── ERROR ─── */
-        .error-box {
-            display: none;
-            background: rgba(248,113,113,0.07);
-            border: 1px solid rgba(248,113,113,0.3);
-            border-radius: 12px;
-            padding: 18px 22px;
-            color: #fca5a5;
-            font-size: 0.9em;
-            margin-bottom: 24px;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .error-box.active { display: flex; }
-
-        /* ─── FOOTER ─── */
-        footer {
-            border-top: 1px solid var(--glass-border);
-            padding: 28px 0;
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 0.78em;
-        }
-
-        footer span {
-            background: linear-gradient(135deg, var(--cyan), var(--purple-light));
-            -webkit-background-clip:text;
-            -webkit-text-fill-color:transparent;
-            font-weight:600;
-        }
-
-        /* ─── SCROLL TOP ─── */
-        .scroll-top {
-            position: fixed;
-            bottom: 24px; right: 24px;
-            width: 44px; height: 44px;
-            background: rgba(0,245,255,0.1);
-            border: 1px solid rgba(0,245,255,0.3);
-            border-radius: 12px;
-            display: flex; align-items: center; justify-content: center;
-            cursor: pointer;
-            font-size: 1.1em;
-            color: var(--cyan);
-            transition: all 0.3s;
-            opacity: 0;
-            pointer-events: none;
-            z-index: 50;
-            box-shadow: 0 0 20px rgba(0,245,255,0.15);
-        }
-
-        .scroll-top.visible { opacity:1; pointer-events:auto; }
-        .scroll-top:hover   { background:rgba(0,245,255,0.2); box-shadow:0 0 28px rgba(0,245,255,0.3); }
+        /* Scroll top */
+        .scroll-top{position:fixed;bottom:24px;right:24px;width:44px;height:44px;background:rgba(0,245,255,.1);
+            border:1px solid rgba(0,245,255,.3);border-radius:12px;display:flex;align-items:center;justify-content:center;
+            cursor:pointer;font-size:1.1em;color:var(--cyan);transition:all .3s;opacity:0;pointer-events:none;z-index:50;
+            box-shadow:0 0 20px rgba(0,245,255,.15)}
+        .scroll-top.visible{opacity:1;pointer-events:auto}
+        .scroll-top:hover{background:rgba(0,245,255,.2);box-shadow:0 0 28px rgba(0,245,255,.3)}
     </style>
 </head>
 <body>
@@ -666,15 +206,11 @@
 <canvas id="bg-canvas"></canvas>
 <div class="grid-overlay"></div>
 
-<!-- NAV -->
 <nav>
     <div class="nav-inner">
         <a class="nav-logo" href="#">
             <div class="brain-icon">🧠</div>
-            <div>
-                COGNIA
-                <span class="nav-badge">MULTI-AGENT AI</span>
-            </div>
+            <div>COGNIA<span class="nav-badge">MULTI-AGENT AI</span></div>
         </a>
         <div class="nav-status">
             <div class="status-dot"></div>
@@ -684,257 +220,153 @@
 </nav>
 
 <main>
-    <div class="wrapper">
+<div class="wrapper">
 
-        <!-- HERO -->
-        <section class="hero">
-            <div class="hero-eyebrow">⚡ Inteligencia Estratégica Aumentada</div>
-            <h1>Piensa más claro<br>con <span class="word-cognia">COGNIA</span></h1>
-            <p class="hero-subtitle">
-                7 agentes cognitivos especializados analizan tu decisión desde ángulos que tu mente sola no puede cubrir simultáneamente.
-            </p>
-            <div class="agents-strip">
-                <span class="agent-badge ab-cyan">❓ Cuestionador</span>
-                <span class="agent-badge ab-red">⚖️ Abogado del Diablo</span>
-                <span class="agent-badge ab-violet">💡 Generador</span>
-                <span class="agent-badge ab-blue">📊 Analista</span>
-                <span class="agent-badge ab-green">🌍 Analista de Entorno</span>
-                <span class="agent-badge ab-orange">🔮 Prospectivista</span>
-                <span class="agent-badge ab-gold">✅ Sintetizador</span>
-            </div>
-        </section>
-
-        <!-- INPUT -->
-        <div class="input-section">
-            <div class="input-label"><span>▸</span> Describe tu decisión o proyecto</div>
-            <textarea id="contexto"
-                placeholder="Escribe tu planteamiento estratégico aquí...&#10;&#10;Ejemplo: 'Estoy evaluando expandir mi startup a mercados latinoamericanos. Tenemos tracción en México, $200k ARR y 3 inversores interesados. ¿Deberíamos ir a Colombia o Chile primero?'">
-            </textarea>
-            <div class="input-footer">
-                <span class="input-hint">Ctrl + Enter para analizar · ~2 min por análisis</span>
-                <button class="btn-analyze" onclick="analizar()" id="btnAnalizar">
-                    <span id="btn-icon">⚡</span>
-                    <span id="btn-text">Activar Cognia</span>
-                </button>
-            </div>
+    <section class="hero">
+        <div class="hero-eyebrow">⚡ Inteligencia Estratégica Aumentada</div>
+        <h1>Piensa más claro<br>con <span class="word-cognia">COGNIA</span></h1>
+        <p class="hero-subtitle">7 agentes cognitivos especializados analizan tu decisión desde ángulos que tu mente sola no puede cubrir simultáneamente.</p>
+        <div class="agents-strip">
+            <span class="agent-badge ab-cyan">❓ Cuestionador</span>
+            <span class="agent-badge ab-red">⚖️ Abogado del Diablo</span>
+            <span class="agent-badge ab-violet">💡 Generador</span>
+            <span class="agent-badge ab-blue">📊 Analista</span>
+            <span class="agent-badge ab-green">🌍 Analista de Entorno</span>
+            <span class="agent-badge ab-orange">🔮 Prospectivista</span>
+            <span class="agent-badge ab-gold">✅ Sintetizador</span>
         </div>
+    </section>
 
-        <!-- LOADING -->
-        <div class="loading-overlay" id="loading">
-            <div class="neural-loader">
-                <div class="ring ring-1"></div>
-                <div class="ring ring-2"></div>
-                <div class="ring ring-3"></div>
-                <div class="core"></div>
-            </div>
-            <div class="loading-text">Los 7 agentes están procesando</div>
-            <div class="loading-sub">Análisis completo en ~2 minutos. No cierres esta ventana...</div>
-            <div class="loading-timer" id="timer">00:00</div>
-            <div class="agents-progress">
-                <span class="ap-item">❓ Cuestionador</span>
-                <span class="ap-item">⚖️ Abogado del Diablo</span>
-                <span class="ap-item">💡 Generador</span>
-                <span class="ap-item">📊 Analista</span>
-                <span class="ap-item">🌍 Entorno</span>
-                <span class="ap-item">🔮 Prospectivista</span>
-                <span class="ap-item">✅ Sintetizador</span>
-            </div>
+    <!-- INPUT -->
+    <div class="input-section">
+        <div class="input-label"><span>▸</span> Describe tu decisión o proyecto</div>
+        <textarea id="contexto" placeholder="Escribe tu planteamiento estratégico aquí...&#10;&#10;Ejemplo: 'Estoy evaluando expandir mi startup a Latinoamérica. Tenemos tracción en México, $200k ARR y 3 inversores interesados. ¿Colombia o Chile primero?'"></textarea>
+        <div class="input-footer">
+            <span class="input-hint">Ctrl + Enter · ~2 min por análisis completo</span>
+            <button class="btn-analyze" onclick="analizar()" id="btnAnalizar">
+                <span>⚡</span><span id="btn-text">Activar Cognia</span>
+            </button>
         </div>
-
-        <!-- ERROR -->
-        <div class="error-box" id="error">
-            <span>⚠️</span>
-            <span id="error-text"></span>
-        </div>
-
-        <!-- RESULTS HEADER -->
-        <div class="results-header" id="results-header">
-            <h2>✅ Análisis completado</h2>
-            <p>7 perspectivas cognitivas generadas</p>
-        </div>
-
-        <!-- AGENT CARDS -->
-        <div class="results-grid" id="results-grid"></div>
-
-        <!-- SYNTHESIS -->
-        <div id="synthesis-container"></div>
-
     </div>
+
+    <!-- PROGRESS PANEL -->
+    <div class="progress-panel" id="progressPanel">
+        <div class="progress-header">
+            <div class="progress-title">🧠 Procesando análisis multi-agente</div>
+            <div class="progress-timer" id="timer">00:00</div>
+        </div>
+        <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+        <div class="progress-pct" id="progressPct">0% — Iniciando...</div>
+        <div class="agent-steps" id="agentSteps"></div>
+    </div>
+
+    <!-- ERROR -->
+    <div class="error-box" id="error"><span>⚠️</span><span id="error-text"></span></div>
+
+    <!-- RESULTS HEADER -->
+    <div class="results-header" id="results-header">
+        <h2>✅ Análisis completado</h2>
+        <p id="results-sub">7 perspectivas cognitivas generadas</p>
+    </div>
+
+    <!-- CARDS -->
+    <div class="results-grid" id="results-grid"></div>
+    <div id="synthesis-container"></div>
+
+</div>
 </main>
 
-<footer>
-    <div class="wrapper">
-        <p>COGNIA · Sistema Multi-Agente · Powered by <span>Gemini 3.8 Flash</span> · 2026</p>
-    </div>
-</footer>
-
+<footer><div class="wrapper"><p>COGNIA · Sistema Multi-Agente · Powered by <span>Gemini 3.8 Flash</span> · 2026</p></div></footer>
 <div class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</div>
 
 <script>
-// ─── CANVAS PARTICLES ───
-(function() {
-    const canvas = document.getElementById('bg-canvas');
-    const ctx    = canvas.getContext('2d');
-    let W, H, particles = [];
-
-    function resize() {
-        W = canvas.width  = window.innerWidth;
-        H = canvas.height = window.innerHeight;
+// ── PARTICLES ──
+(function(){
+    const canvas=document.getElementById('bg-canvas'),ctx=canvas.getContext('2d');
+    let W,H,particles=[];
+    function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+    function Particle(){
+        this.x=Math.random()*W; this.y=Math.random()*H;
+        this.vx=(Math.random()-.5)*.4; this.vy=(Math.random()-.5)*.4;
+        this.r=Math.random()*2.5+.8; this.alpha=Math.random()*.7+.2;
+        this.color=Math.random()>.5?'0,245,255':'168,85,247';
+        this.glow=Math.random()>.7;
     }
-
-    function Particle() {
-        this.x     = Math.random() * W;
-        this.y     = Math.random() * H;
-        this.vx    = (Math.random() - 0.5) * 0.4;
-        this.vy    = (Math.random() - 0.5) * 0.4;
-        this.r     = Math.random() * 2.5 + 0.8;   // más grandes: 0.8–3.3
-        this.alpha = Math.random() * 0.7 + 0.2;    // más visibles
-        this.color = Math.random() > 0.5 ? '0,245,255' : '168,85,247';
-        this.glow  = Math.random() > 0.7;           // 30% tienen glow extra
-    }
-
-    function init() {
-        particles = [];
-        const count = Math.floor((W * H) / 10000); // más densidad
-        for (let i = 0; i < count; i++) particles.push(new Particle());
-    }
-
-    function draw() {
-        ctx.clearRect(0, 0, W, H);
-
-        // Conexiones
-        for (let i = 0; i < particles.length; i++) {
-            for (let j = i + 1; j < particles.length; j++) {
-                const dx   = particles[i].x - particles[j].x;
-                const dy   = particles[i].y - particles[j].y;
-                const dist = Math.sqrt(dx*dx + dy*dy);
-                if (dist < 140) {
-                    ctx.beginPath();
-                    ctx.strokeStyle = `rgba(0,245,255,${0.1 * (1 - dist/140)})`;
-                    ctx.lineWidth = 0.8;
-                    ctx.moveTo(particles[i].x, particles[i].y);
-                    ctx.lineTo(particles[j].x, particles[j].y);
-                    ctx.stroke();
-                }
-            }
-        }
-
-        // Partículas
-        particles.forEach(p => {
-            // Glow
-            if (p.glow) {
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.r * 3, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(${p.color},${p.alpha * 0.15})`;
-                ctx.fill();
-            }
-            // Punto
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(${p.color},${p.alpha})`;
-            ctx.fill();
-
-            p.x += p.vx;
-            p.y += p.vy;
-            if (p.x < 0 || p.x > W) p.vx *= -1;
-            if (p.y < 0 || p.y > H) p.vy *= -1;
+    function init(){particles=[];const n=Math.floor(W*H/10000);for(let i=0;i<n;i++)particles.push(new Particle())}
+    function draw(){
+        ctx.clearRect(0,0,W,H);
+        for(let i=0;i<particles.length;i++)for(let j=i+1;j<particles.length;j++){
+            const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y,d=Math.sqrt(dx*dx+dy*dy);
+            if(d<140){ctx.beginPath();ctx.strokeStyle=`rgba(0,245,255,${.1*(1-d/140)})`;ctx.lineWidth=.8;
+                ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.stroke()}}
+        particles.forEach(p=>{
+            if(p.glow){ctx.beginPath();ctx.arc(p.x,p.y,p.r*3,0,Math.PI*2);ctx.fillStyle=`rgba(${p.color},${p.alpha*.15})`;ctx.fill()}
+            ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(${p.color},${p.alpha})`;ctx.fill();
+            p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
         });
-
         requestAnimationFrame(draw);
     }
-
-    window.addEventListener('resize', () => { resize(); init(); });
-    resize(); init(); draw();
+    window.addEventListener('resize',()=>{resize();init()});
+    resize();init();draw();
 })();
 
-// ─── SCROLL TOP ───
-window.addEventListener('scroll', () => {
-    document.getElementById('scrollTop').classList.toggle('visible', window.scrollY > 400);
-});
+window.addEventListener('scroll',()=>document.getElementById('scrollTop').classList.toggle('visible',scrollY>400));
 
-// ─── TIMER ───
-let timerInterval = null;
+// ── TIMER ──
+let timerInterval=null,seconds=0;
+function startTimer(){seconds=0;const el=document.getElementById('timer');el.textContent='00:00';
+    timerInterval=setInterval(()=>{seconds++;const m=String(Math.floor(seconds/60)).padStart(2,'0'),s=String(seconds%60).padStart(2,'0');el.textContent=`${m}:${s}`},1000)}
+function stopTimer(){if(timerInterval){clearInterval(timerInterval);timerInterval=null}}
 
-function startTimer() {
-    let seconds = 0;
-    const el = document.getElementById('timer');
-    el.textContent = '00:00';
-    timerInterval = setInterval(() => {
-        seconds++;
-        const m = String(Math.floor(seconds / 60)).padStart(2, '0');
-        const s = String(seconds % 60).padStart(2, '0');
-        el.textContent = `${m}:${s}`;
-    }, 1000);
+// ── AGENT CONFIG ──
+const AGENT_META = {
+    cuestionador:    {label:'Cuestionador',       sub:'Desmonta supuestos',          icon:'❓',card:'card-cyan',   iconClass:'icon-cyan'  },
+    abogado_diablo:  {label:'Abogado del Diablo', sub:'Argumenta en contra',         icon:'⚖️',card:'card-red',   iconClass:'icon-red'   },
+    generador:       {label:'Generador',          sub:'Alternativas sin filtro',     icon:'💡',card:'card-violet',iconClass:'icon-violet'},
+    analista:        {label:'Analista',           sub:'Lógica y consecuencias',      icon:'📊',card:'card-blue',  iconClass:'icon-blue'  },
+    analista_entorno:{label:'Analista de Entorno',sub:'Contexto y fuerzas externas', icon:'🌍',card:'card-green', iconClass:'icon-green' },
+    prospectivista:  {label:'Prospectivista',     sub:'Escenarios futuros',          icon:'🔮',card:'card-orange',iconClass:'icon-orange'},
+    sintesis:        {label:'Síntesis Estratégica',sub:'Integración de perspectivas',icon:'✅',card:'card-gold',  iconClass:'icon-gold'  },
+};
+
+const AGENT_ORDER = ['cuestionador','abogado_diablo','generador','analista','analista_entorno','prospectivista','sintesis'];
+
+function buildSteps(){
+    const container=document.getElementById('agentSteps');
+    container.innerHTML='';
+    AGENT_ORDER.forEach(key=>{
+        const m=AGENT_META[key];
+        const div=document.createElement('div');
+        div.className='agent-step';
+        div.id=`step-${key}`;
+        div.innerHTML=`<span class="step-icon">${m.icon}</span><span>${m.label}</span><span class="step-dot"></span>`;
+        container.appendChild(div);
+    });
 }
 
-function stopTimer() {
-    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+function setStepProcessing(key){
+    document.querySelectorAll('.agent-step').forEach(s=>s.classList.remove('processing'));
+    const el=document.getElementById(`step-${key}`);
+    if(el)el.classList.add('processing');
 }
 
-// ─── ANALYZE ───
-async function analizar() {
-    const contexto = document.getElementById('contexto').value.trim();
-    const btn      = document.getElementById('btnAnalizar');
-    const btnText  = document.getElementById('btn-text');
-    const loading  = document.getElementById('loading');
-    const grid     = document.getElementById('results-grid');
-    const synthC   = document.getElementById('synthesis-container');
-    const header   = document.getElementById('results-header');
-    const errorBox = document.getElementById('error');
+function setStepDone(key){
+    const el=document.getElementById(`step-${key}`);
+    if(el){el.classList.remove('processing');el.classList.add('done')}
+}
 
-    if (!contexto) { document.getElementById('contexto').focus(); return; }
+function updateProgress(step,total,label){
+    const pct=Math.round((step/total)*100);
+    document.getElementById('progressBar').style.width=pct+'%';
+    document.getElementById('progressPct').textContent=`${pct}% — ${label}`;
+}
 
-    btn.disabled = true;
-    btnText.textContent = 'Procesando...';
-    loading.classList.add('active');
-    grid.innerHTML = '';
-    synthC.innerHTML = '';
-    header.classList.remove('active');
-    errorBox.classList.remove('active');
-    startTimer();
-
-    try {
-        const res = await fetch('/analizar', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contexto })
-        });
-
-        if (!res.ok) {
-            const err = await res.json().catch(() => ({}));
-            throw new Error(err.detail || `Error ${res.status}`);
-        }
-
-        const data = await res.json();
-        loading.classList.remove('active');
-        stopTimer();
-        header.classList.add('active');
-
-        const agents = [
-            { key:'cuestionador',    label:'Cuestionador',        sub:'Desmonta supuestos',           icon:'❓', card:'card-cyan',   iconClass:'icon-cyan'   },
-            { key:'abogado_diablo',  label:'Abogado del Diablo',  sub:'Argumenta en contra',          icon:'⚖️', card:'card-red',    iconClass:'icon-red'    },
-            { key:'generador',       label:'Generador',           sub:'Alternativas sin filtro',      icon:'💡', card:'card-violet', iconClass:'icon-violet' },
-            { key:'analista',        label:'Analista',            sub:'Lógica y consecuencias',       icon:'📊', card:'card-blue',   iconClass:'icon-blue'   },
-            { key:'analista_entorno',label:'Analista de Entorno', sub:'Contexto y fuerzas externas',  icon:'🌍', card:'card-green',  iconClass:'icon-green'  },
-            { key:'prospectivista',  label:'Prospectivista',      sub:'Escenarios futuros',           icon:'🔮', card:'card-orange', iconClass:'icon-orange' },
-        ];
-
-        agents.forEach(a => {
-            const card = document.createElement('div');
-            card.className = `agent-card ${a.card}`;
-            card.innerHTML = `
-                <div class="agent-card-header">
-                    <div class="agent-icon ${a.iconClass}">${a.icon}</div>
-                    <div class="agent-card-meta">
-                        <h3>${a.label}</h3>
-                        <p>${a.sub}</p>
-                    </div>
-                </div>
-                <div class="agent-content">${esc(data[a.key])}</div>`;
-            grid.appendChild(card);
-        });
-
-        synthC.innerHTML = `
+function addCard(key,resultado){
+    const m=AGENT_META[key];
+    if(key==='sintesis'){
+        document.getElementById('synthesis-container').innerHTML=`
             <div class="synthesis-card">
                 <div class="synthesis-header">
                     <div class="synthesis-icon">✅</div>
@@ -943,31 +375,121 @@ async function analizar() {
                         <p>Integración de las 6 perspectivas cognitivas</p>
                     </div>
                 </div>
-                <div class="synthesis-content">${esc(data.sintesis)}</div>
+                <div class="synthesis-content">${esc(resultado)}</div>
             </div>`;
-
-        header.scrollIntoView({ behavior:'smooth', block:'start' });
-
-    } catch (err) {
-        stopTimer();
-        loading.classList.remove('active');
-        document.getElementById('error-text').textContent = err.message;
-        errorBox.classList.add('active');
-    } finally {
-        btn.disabled = false;
-        btnText.textContent = 'Activar Cognia';
+    } else {
+        const card=document.createElement('div');
+        card.className=`agent-card ${m.card}`;
+        card.innerHTML=`
+            <div class="agent-card-header">
+                <div class="agent-icon ${m.iconClass}">${m.icon}</div>
+                <div class="agent-card-meta"><h3>${m.label}</h3><p>${m.sub}</p></div>
+            </div>
+            <div class="agent-content">${esc(resultado)}</div>`;
+        document.getElementById('results-grid').appendChild(card);
     }
 }
 
-function esc(str) {
-    const d = document.createElement('div');
-    d.textContent = str;
-    return d.innerHTML;
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+// ── ANALYZE ──
+async function analizar(){
+    const contexto=document.getElementById('contexto').value.trim();
+    if(!contexto){document.getElementById('contexto').focus();return}
+
+    const btn=document.getElementById('btnAnalizar');
+    const btnText=document.getElementById('btn-text');
+    const panel=document.getElementById('progressPanel');
+    const errorBox=document.getElementById('error');
+    const header=document.getElementById('results-header');
+
+    // Reset
+    btn.disabled=true;
+    btnText.textContent='Procesando...';
+    document.getElementById('results-grid').innerHTML='';
+    document.getElementById('synthesis-container').innerHTML='';
+    header.classList.remove('active');
+    errorBox.classList.remove('active');
+    document.getElementById('progressBar').style.width='0%';
+    document.getElementById('progressPct').textContent='0% — Iniciando...';
+    buildSteps();
+    panel.classList.add('active');
+    startTimer();
+
+    try {
+        const res = await fetch('/analizar-stream', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({contexto})
+        });
+
+        if(!res.ok) throw new Error(`Error ${res.status}`);
+
+        const reader=res.body.getReader();
+        const decoder=new TextDecoder();
+        let buffer='';
+
+        while(true){
+            const {done,value}=await reader.read();
+            if(done) break;
+            buffer+=decoder.decode(value,{stream:true});
+
+            const parts=buffer.split('\n\n');
+            buffer=parts.pop(); // último fragmento incompleto
+
+            for(const part of parts){
+                if(!part.trim()) continue;
+                const lines=part.split('\n');
+                let event='',data='';
+                for(const line of lines){
+                    if(line.startsWith('event:')) event=line.slice(6).trim();
+                    if(line.startsWith('data:'))  data=line.slice(5).trim();
+                }
+                if(!event||!data) continue;
+
+                let payload;
+                try{ payload=JSON.parse(data) }catch(e){ continue }
+
+                if(event==='agente_inicio'){
+                    setStepProcessing(payload.key);
+                    updateProgress(payload.step-1, payload.total, `Procesando ${payload.label}...`);
+                    // Scroll al panel de progreso si es el primero
+                    if(payload.step===1) panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+                }
+                else if(event==='agente_fin'){
+                    setStepDone(payload.key);
+                    updateProgress(payload.step, payload.total, `${payload.label} completado`);
+                    addCard(payload.key, payload.resultado);
+                    // Mostrar header cuando llegue el primer resultado
+                    if(payload.step===1){
+                        header.classList.add('active');
+                        document.getElementById('results-sub').textContent='Resultados llegando en tiempo real...';
+                    }
+                }
+                else if(event==='completado'){
+                    stopTimer();
+                    panel.classList.remove('active');
+                    document.getElementById('results-sub').textContent=`7 perspectivas generadas en ${document.getElementById('timer').textContent}`;
+                    btn.disabled=false;
+                    btnText.textContent='Activar Cognia';
+                    header.scrollIntoView({behavior:'smooth',block:'start'});
+                }
+                else if(event==='error'){
+                    throw new Error(payload.message);
+                }
+            }
+        }
+    } catch(err){
+        stopTimer();
+        panel.classList.remove('active');
+        document.getElementById('error-text').textContent=err.message;
+        errorBox.classList.add('active');
+        btn.disabled=false;
+        btnText.textContent='Activar Cognia';
+    }
 }
 
-document.getElementById('contexto').addEventListener('keydown', e => {
-    if (e.ctrlKey && e.key === 'Enter') analizar();
-});
+document.getElementById('contexto').addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter')analizar()});
 </script>
 </body>
 </html>
