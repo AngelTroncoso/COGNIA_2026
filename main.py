@@ -18,7 +18,7 @@ if not GOOGLE_API_KEY:
 genai.configure(api_key=GOOGLE_API_KEY)
 
 def get_model():
-    return genai.GenerativeModel("gemini-3.8-flash")
+    return genai.GenerativeModel("gemini-3.5-flash-lite")
 
 def llamar_con_retry(model, prompt, max_retries=4):
     for intento in range(max_retries):
