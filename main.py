@@ -19,7 +19,7 @@ if not GOOGLE_API_KEY:
 genai.configure(api_key=GOOGLE_API_KEY)
 
 def get_model():
-    return genai.GenerativeModel("gemini-2.5-flash")
+    return genai.GenerativeModel("gemini-3.8-flash")
 
 # ── Schemas ──────────────────────────────────────────────────────
 class ConsultaRequest(BaseModel):
