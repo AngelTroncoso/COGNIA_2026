@@ -30,33 +30,20 @@ def llamar_con_retry(model, prompt, max_retries=4):
             time.sleep(wait)
     raise Exception("Límite de API alcanzado. Espera 1 minuto e intenta de nuevo.")
 
-PROMPT_COGNIA = """Eres COGNIA, un sistema de análisis estratégico multi-perspectiva. Analiza el siguiente planteamiento desde 7 ángulos cognitivos distintos.
+PROMPT_COGNIA = """Eres COGNIA. Analiza este planteamiento desde 7 perspectivas. Sé directo y conciso (máx 120 palabras por perspectiva).
 
-PLANTEAMIENTO:
-{contexto}
+PLANTEAMIENTO: {contexto}
 
-Responde en formato JSON estricto con exactamente estas 7 claves. Cada valor debe ser un texto detallado de al menos 200 palabras:
-
+Responde SOLO con este JSON (sin markdown, sin texto extra):
 {{
-  "cuestionador": "...",
-  "abogado_diablo": "...",
-  "generador": "...",
-  "analista": "...",
-  "analista_entorno": "...",
-  "prospectivista": "...",
-  "sintesis": "..."
-}}
-
-INSTRUCCIONES POR AGENTE:
-- cuestionador: Desmonta supuestos implícitos. Formula las 3 preguntas más incómodas y necesarias. Señala qué información crítica falta.
-- abogado_diablo: Presenta los 3 argumentos más sólidos en contra. Identifica riesgos reales que podrían materializarse. Señala qué podría salir mal.
-- generador: Genera 5 enfoques alternativos radicalmente distintos. Incluye al menos una opción "absurda pero posible". No evalúes, solo genera posibilidades.
-- analista: Desglosa consecuencias de primer, segundo y tercer orden. Evalúa costo-beneficio objetivamente. Identifica métricas clave a seguir.
-- analista_entorno: Identifica stakeholders clave (quién gana, pierde, influye). Mapea restricciones reales. Señala fuerzas externas actuando. Detecta interdependencias.
-- prospectivista: Escenario Optimista (1, 3 y 5 años). Escenario Pesimista (fracaso más probable). Escenario Realista (lo más probable). Señales tempranas en 90 días.
-- sintesis: Identifica 3 puntos de convergencia entre todos los análisis. Señala tensiones irresueltas. Genera recomendación de acción concreta: qué hacer, qué no hacer, qué vigilar. Define el próximo paso con criterio de éxito claro.
-
-Responde SOLO con el JSON, sin texto adicional antes o después."""
+  "cuestionador": "3 supuestos ocultos + 2 preguntas críticas sin respuesta",
+  "abogado_diablo": "3 riesgos reales concretos + qué podría salir mal",
+  "generador": "4 alternativas distintas incluyendo una no convencional",
+  "analista": "consecuencias de 1er y 2do orden + 3 métricas clave",
+  "analista_entorno": "stakeholders principales + 2 fuerzas externas relevantes",
+  "prospectivista": "escenario optimista / realista / pesimista en 1 párrafo cada uno",
+  "sintesis": "2 convergencias clave + recomendación concreta de próximo paso"
+}}"""
 
 class ConsultaRequest(BaseModel):
     contexto: str
