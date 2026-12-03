@@ -1,10 +1,12 @@
 import os
+import time
 import traceback
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
 import google.generativeai as genai
+from google.api_core.exceptions import ResourceExhausted
 
 from agents import cuestionador, abogado_diablo, generador, analista, analista_entorno, prospectivista, sintetizador
 
@@ -20,6 +22,17 @@ genai.configure(api_key=GOOGLE_API_KEY)
 
 def get_model():
     return genai.GenerativeModel("gemini-3.8-flash")
+
+def llamar_agente(fn, *args, max_retries=3):
+    """Llama a un agente con reintento automático si hay rate limit."""
+    for intento in range(max_retries):
+        try:
+            return fn(*args)
+        except ResourceExhausted:
+            wait = 15 * (intento + 1)  # 15s, 30s, 45s
+            print(f"Rate limit alcanzado. Esperando {wait}s antes de reintentar...")
+            time.sleep(wait)
+    raise HTTPException(status_code=429, detail="Límite de la API de Google alcanzado. Espera un minuto e intenta de nuevo.")
 
 # ── Schemas ──────────────────────────────────────────────────────
 class ConsultaRequest(BaseModel):
@@ -76,23 +89,31 @@ async def analizar(request: ConsultaRequest):
     model = get_model()
 
     try:
-        r_cuestionador    = cuestionador.ejecutar(contexto, model)
-        r_abogado         = abogado_diablo.ejecutar(contexto, model)
-        r_generador       = generador.ejecutar(contexto, model)
-        r_analista        = analista.ejecutar(contexto, model)
-        r_entorno         = analista_entorno.ejecutar(contexto, model)
-        r_prospectivista  = prospectivista.ejecutar(contexto, model)
+        PAUSA = 13  # segundos entre agentes para respetar límite de 5 req/min
+
+        r_cuestionador   = llamar_agente(cuestionador.ejecutar, contexto, model)
+        time.sleep(PAUSA)
+        r_abogado        = llamar_agente(abogado_diablo.ejecutar, contexto, model)
+        time.sleep(PAUSA)
+        r_generador      = llamar_agente(generador.ejecutar, contexto, model)
+        time.sleep(PAUSA)
+        r_analista       = llamar_agente(analista.ejecutar, contexto, model)
+        time.sleep(PAUSA)
+        r_entorno        = llamar_agente(analista_entorno.ejecutar, contexto, model)
+        time.sleep(PAUSA)
+        r_prospectivista = llamar_agente(prospectivista.ejecutar, contexto, model)
+        time.sleep(PAUSA)
 
         analisis = {
-            "cuestionador":    r_cuestionador,
-            "abogado_diablo":  r_abogado,
-            "generador":       r_generador,
-            "analista":        r_analista,
+            "cuestionador":     r_cuestionador,
+            "abogado_diablo":   r_abogado,
+            "generador":        r_generador,
+            "analista":         r_analista,
             "analista_entorno": r_entorno,
-            "prospectivista":  r_prospectivista,
+            "prospectivista":   r_prospectivista,
         }
 
-        r_sintesis = sintetizador.ejecutar(contexto, analisis, model)
+        r_sintesis = llamar_agente(sintetizador.ejecutar, contexto, analisis, model)
 
         return ConsultaResponse(
             cuestionador=r_cuestionador,
